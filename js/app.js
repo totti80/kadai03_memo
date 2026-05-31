@@ -1,9 +1,13 @@
 let learningLogs = [];
+let categories = [];
+let learningTypes = [];
 
 const elements = {};
 
 document.addEventListener("DOMContentLoaded", () => {
   cacheElements();
+  categories = loadCategories();
+  learningTypes = loadLearningTypes();
   setupSelectOptions();
   learningLogs = loadItems();
   bindEvents();
@@ -24,8 +28,18 @@ function cacheElements() {
     "memo",
     "studyTime",
     "understanding",
+    "pinned",
+    "preparation",
     "review",
     "favorite",
+    "newCategory",
+    "addCategoryButton",
+    "deleteCategorySelect",
+    "deleteCategoryButton",
+    "newType",
+    "addTypeButton",
+    "deleteTypeSelect",
+    "deleteTypeButton",
     "formError",
     "formModeText",
     "saveButton",
@@ -34,6 +48,7 @@ function cacheElements() {
     "tagSearch",
     "filterCategory",
     "filterType",
+    "filterPreparation",
     "filterReview",
     "filterFavorite",
     "sortOrder",
@@ -41,13 +56,12 @@ function cacheElements() {
     "emptyMessage",
     "visibleCount",
     "totalCount",
-    "totalStudyTime",
     "weekStudyTime",
+    "preparationCount",
     "reviewCount",
-    "favoriteCount",
-    "averageUnderstanding",
     "topCategory",
-    "weekTimeChart",
+    "preparationTitleList",
+    "reviewTitleList",
     "summaryMessage",
   ];
 
@@ -57,10 +71,22 @@ function cacheElements() {
 }
 
 function setupSelectOptions() {
-  fillSelect(elements.category, CATEGORIES);
-  fillSelect(elements.type, LEARNING_TYPES);
-  fillSelect(elements.filterCategory, CATEGORIES, "すべて");
-  fillSelect(elements.filterType, LEARNING_TYPES, "すべて");
+  const selectedCategory = elements.category.value;
+  const selectedType = elements.type.value;
+  const selectedFilterCategory = elements.filterCategory.value;
+  const selectedFilterType = elements.filterType.value;
+
+  fillSelect(elements.category, categories);
+  fillSelect(elements.type, learningTypes);
+  fillSelect(elements.filterCategory, categories, "すべて");
+  fillSelect(elements.filterType, learningTypes, "すべて");
+  fillSelect(elements.deleteCategorySelect, categories);
+  fillSelect(elements.deleteTypeSelect, learningTypes);
+
+  restoreSelectValue(elements.category, selectedCategory);
+  restoreSelectValue(elements.type, selectedType);
+  restoreSelectValue(elements.filterCategory, selectedFilterCategory);
+  restoreSelectValue(elements.filterType, selectedFilterType);
 }
 
 function fillSelect(selectElement, options, emptyLabel = "") {
@@ -81,17 +107,29 @@ function fillSelect(selectElement, options, emptyLabel = "") {
   });
 }
 
+function restoreSelectValue(selectElement, value) {
+  if (!value) return;
+  if ([...selectElement.options].some((option) => option.value === value)) {
+    selectElement.value = value;
+  }
+}
+
 function bindEvents() {
   elements.logForm.addEventListener("submit", handleSubmit);
   elements.cancelEditButton.addEventListener("click", resetForm);
   elements.clearAllButton.addEventListener("click", handleClearAll);
   elements.exportCsvButton.addEventListener("click", handleCsvExport);
+  elements.addCategoryButton.addEventListener("click", handleAddCategory);
+  elements.deleteCategoryButton.addEventListener("click", handleDeleteCategory);
+  elements.addTypeButton.addEventListener("click", handleAddType);
+  elements.deleteTypeButton.addEventListener("click", handleDeleteType);
 
   [
     elements.keywordSearch,
     elements.tagSearch,
     elements.filterCategory,
     elements.filterType,
+    elements.filterPreparation,
     elements.filterReview,
     elements.filterFavorite,
     elements.sortOrder,
@@ -99,6 +137,79 @@ function bindEvents() {
     element.addEventListener("input", renderList);
     element.addEventListener("change", renderList);
   });
+}
+
+function handleAddCategory() {
+  const value = elements.newCategory.value.trim();
+  if (!value) {
+    alert("追加するカテゴリ名を入力してください。");
+    return;
+  }
+  if (categories.includes(value)) {
+    alert("同じカテゴリがすでにあります。");
+    return;
+  }
+
+  categories.push(value);
+  saveCategories(categories);
+  elements.newCategory.value = "";
+  setupSelectOptions();
+  renderSummary();
+}
+
+function handleDeleteCategory() {
+  const value = elements.deleteCategorySelect.value;
+  if (!value) return;
+  if (categories.length <= 1) {
+    alert("カテゴリは最低1件必要です。");
+    return;
+  }
+  if (learningLogs.some((item) => item.category === value)) {
+    alert("このカテゴリを使っている学習ログがあるため削除できません。");
+    return;
+  }
+  if (!confirm(`カテゴリ「${value}」を削除しますか？`)) return;
+
+  categories = categories.filter((category) => category !== value);
+  saveCategories(categories);
+  setupSelectOptions();
+  render();
+}
+
+function handleAddType() {
+  const value = elements.newType.value.trim();
+  if (!value) {
+    alert("追加するタイプ名を入力してください。");
+    return;
+  }
+  if (learningTypes.includes(value)) {
+    alert("同じタイプがすでにあります。");
+    return;
+  }
+
+  learningTypes.push(value);
+  saveLearningTypes(learningTypes);
+  elements.newType.value = "";
+  setupSelectOptions();
+}
+
+function handleDeleteType() {
+  const value = elements.deleteTypeSelect.value;
+  if (!value) return;
+  if (learningTypes.length <= 1) {
+    alert("タイプは最低1件必要です。");
+    return;
+  }
+  if (learningLogs.some((item) => item.type === value)) {
+    alert("このタイプを使っている学習ログがあるため削除できません。");
+    return;
+  }
+  if (!confirm(`タイプ「${value}」を削除しますか？`)) return;
+
+  learningTypes = learningTypes.filter((type) => type !== value);
+  saveLearningTypes(learningTypes);
+  setupSelectOptions();
+  renderList();
 }
 
 function handleSubmit(event) {
@@ -127,6 +238,8 @@ function handleSubmit(event) {
     memo,
     studyTime: Number(elements.studyTime.value) || 0,
     understanding: Number(elements.understanding.value),
+    pinned: elements.pinned.checked,
+    preparation: elements.preparation.checked,
     review: elements.review.checked,
     favorite: elements.favorite.checked,
     createdAt: existingItem ? existingItem.createdAt : now,
@@ -162,65 +275,58 @@ function render() {
 
 function renderSummary() {
   const total = learningLogs.length;
-  const totalStudyTime = learningLogs.reduce((sum, item) => sum + Number(item.studyTime || 0), 0);
   const weekStudyTime = learningLogs
     .filter((item) => isInCurrentWeek(item.createdAt))
     .reduce((sum, item) => sum + Number(item.studyTime || 0), 0);
+  const preparationCount = learningLogs.filter((item) => item.preparation).length;
   const reviewCount = learningLogs.filter((item) => item.review).length;
-  const favoriteCount = learningLogs.filter((item) => item.favorite).length;
-  const average = total
-    ? learningLogs.reduce((sum, item) => sum + Number(item.understanding || 0), 0) / total
-    : 0;
   const counts = getCategoryCounts();
   const topCategory = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
 
   elements.totalCount.textContent = total;
-  elements.totalStudyTime.textContent = totalStudyTime;
   elements.weekStudyTime.textContent = weekStudyTime;
+  elements.preparationCount.textContent = preparationCount;
   elements.reviewCount.textContent = reviewCount;
-  elements.favoriteCount.textContent = favoriteCount;
-  elements.averageUnderstanding.textContent = average.toFixed(1);
   elements.topCategory.textContent = topCategory && topCategory[1] > 0 ? topCategory[0] : "-";
   elements.summaryMessage.textContent = total
     ? "保存済みの学習ログを集計しています。"
     : "学習ログを登録すると、ここに集計が表示されます。";
 
-  renderWeekTimeChart();
+  renderPendingTitleLists();
 }
 
 function getCategoryCounts() {
-  return CATEGORIES.reduce((result, category) => {
+  const allCategories = [...new Set([...categories, ...learningLogs.map((item) => item.category)])];
+  return allCategories.reduce((result, category) => {
     result[category] = learningLogs.filter((item) => item.category === category).length;
     return result;
   }, {});
 }
 
-function renderWeekTimeChart() {
-  const weekData = getCurrentWeekCategoryStudyTimes();
-  const maxMinutes = Math.max(...weekData.map((category) => category.minutes), 1);
-
-  elements.weekTimeChart.innerHTML = weekData.map((category) => {
-    const width = category.minutes === 0 ? 0 : Math.max((category.minutes / maxMinutes) * 100, 4);
-    return `
-      <div class="bar-row">
-        <span class="bar-label">${escapeHtml(category.label)}</span>
-        <div class="bar-track" aria-label="${escapeHtml(category.label)} ${category.minutes}分">
-          <div class="bar-fill" style="width: ${width}%"></div>
-        </div>
-        <span class="bar-value">${category.minutes}分</span>
-      </div>
-    `;
-  }).join("");
+function renderPendingTitleLists() {
+  renderTitleList(
+    elements.preparationTitleList,
+    learningLogs.filter((item) => item.preparation),
+    "予習待ちのログはありません。"
+  );
+  renderTitleList(
+    elements.reviewTitleList,
+    learningLogs.filter((item) => item.review),
+    "復習待ちのログはありません。"
+  );
 }
 
-function getCurrentWeekCategoryStudyTimes() {
-  return CATEGORIES.map((category) => {
-    const minutes = learningLogs
-      .filter((item) => item.category === category && isInCurrentWeek(item.createdAt))
-      .reduce((sum, item) => sum + Number(item.studyTime || 0), 0);
+function renderTitleList(listElement, items, emptyText) {
+  const sortedItems = [...items].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
 
-    return { label: category, minutes };
-  });
+  if (sortedItems.length === 0) {
+    listElement.innerHTML = `<li class="empty-list-item">${escapeHtml(emptyText)}</li>`;
+    return;
+  }
+
+  listElement.innerHTML = sortedItems
+    .map((item) => `<li>${escapeHtml(item.title)}</li>`)
+    .join("");
 }
 
 function renderList() {
@@ -242,6 +348,7 @@ function getVisibleItems() {
   const tagKeyword = elements.tagSearch.value.trim().toLowerCase();
   const category = elements.filterCategory.value;
   const type = elements.filterType.value;
+  const preparationOnly = elements.filterPreparation.checked;
   const reviewOnly = elements.filterReview.checked;
   const favoriteOnly = elements.filterFavorite.checked;
 
@@ -258,6 +365,7 @@ function getVisibleItems() {
       const matchesTag = !tagKeyword || item.tags.some((tag) => tag.toLowerCase().includes(tagKeyword));
       const matchesCategory = !category || item.category === category;
       const matchesType = !type || item.type === type;
+      const matchesPreparation = !preparationOnly || item.preparation;
       const matchesReview = !reviewOnly || item.review;
       const matchesFavorite = !favoriteOnly || item.favorite;
 
@@ -265,6 +373,7 @@ function getVisibleItems() {
         && matchesTag
         && matchesCategory
         && matchesType
+        && matchesPreparation
         && matchesReview
         && matchesFavorite;
     })
@@ -272,6 +381,9 @@ function getVisibleItems() {
 }
 
 function compareItems(a, b) {
+  const pinnedOrder = Number(Boolean(b.pinned)) - Number(Boolean(a.pinned));
+  if (pinnedOrder !== 0) return pinnedOrder;
+
   switch (elements.sortOrder.value) {
     case "oldest":
       return new Date(a.createdAt) - new Date(b.createdAt);
@@ -310,8 +422,10 @@ function createLogCardHtml(item) {
           <h3 class="log-title">${escapeHtml(item.title)}</h3>
         </div>
         <div class="meta-list">
+          ${item.pinned ? `<span class="pill pinned-pill">上部固定</span>` : ""}
           <span class="pill">${escapeHtml(item.category)}</span>
           <span class="pill">${escapeHtml(item.type)}</span>
+          ${item.preparation ? `<span class="pill preparation-pill">予習</span>` : ""}
           ${item.review ? `<span class="pill">復習</span>` : ""}
         </div>
       </div>
@@ -345,6 +459,8 @@ function startEdit(id) {
   elements.memo.value = item.memo;
   elements.studyTime.value = item.studyTime;
   elements.understanding.value = item.understanding;
+  elements.pinned.checked = Boolean(item.pinned);
+  elements.preparation.checked = Boolean(item.preparation);
   elements.review.checked = item.review;
   elements.favorite.checked = item.favorite;
   elements.formModeText.textContent = "編集中です。保存すると、この学習ログが更新されます。";

@@ -25,17 +25,20 @@
         <p id="summaryMessage">学習ログを登録すると、ここに集計が表示されます。</p>
       </div>
       <div class="summary-grid">
-        <article class="summary-card"><span>総ログ数</span><strong id="totalCount">0</strong></article>
-        <article class="summary-card"><span>総学習時間</span><strong><span id="totalStudyTime">0</span>分</strong></article>
-        <article class="summary-card"><span>今週の学習時間</span><strong><span id="weekStudyTime">0</span>分</strong></article>
+        <article class="summary-card"><span>予習待ち</span><strong id="preparationCount">0</strong></article>
         <article class="summary-card"><span>復習待ち</span><strong id="reviewCount">0</strong></article>
-        <article class="summary-card"><span>お気に入り</span><strong id="favoriteCount">0</strong></article>
-        <article class="summary-card"><span>平均理解度</span><strong id="averageUnderstanding">0.0</strong></article>
+        <article class="summary-card"><span>今週の学習時間</span><strong><span id="weekStudyTime">0</span>分</strong></article>
         <article class="summary-card"><span>最多カテゴリ</span><strong id="topCategory">-</strong></article>
       </div>
-      <div class="chart-panel">
-        <h3>今週の学習時間</h3>
-        <div class="bar-chart" id="weekTimeChart"></div>
+      <div class="pending-panel">
+        <div>
+          <h3>予習待ち</h3>
+          <ul class="title-list" id="preparationTitleList"></ul>
+        </div>
+        <div>
+          <h3>復習待ち</h3>
+          <ul class="title-list" id="reviewTitleList"></ul>
+        </div>
       </div>
     </section>
 
@@ -43,6 +46,31 @@
       <div class="section-heading">
         <h2 id="formTitle">学習ログ登録</h2>
         <p id="formModeText">気づいたことを小さく残して、あとで見返せる形にします。</p>
+      </div>
+
+      <div class="option-manager" aria-label="カテゴリとタイプの管理">
+        <div class="option-panel">
+          <h3>学習カテゴリ管理</h3>
+          <div class="option-controls">
+            <input type="text" id="newCategory" placeholder="新しいカテゴリ">
+            <button type="button" class="button button-secondary small-button" id="addCategoryButton">追加</button>
+          </div>
+          <div class="option-controls">
+            <select id="deleteCategorySelect"></select>
+            <button type="button" class="button button-danger small-button" id="deleteCategoryButton">削除</button>
+          </div>
+        </div>
+        <div class="option-panel">
+          <h3>学習タイプ管理</h3>
+          <div class="option-controls">
+            <input type="text" id="newType" placeholder="新しいタイプ">
+            <button type="button" class="button button-secondary small-button" id="addTypeButton">追加</button>
+          </div>
+          <div class="option-controls">
+            <select id="deleteTypeSelect"></select>
+            <button type="button" class="button button-danger small-button" id="deleteTypeButton">削除</button>
+          </div>
+        </div>
       </div>
 
       <form id="logForm" class="log-form">
@@ -53,7 +81,7 @@
           <label><span>学習カテゴリ</span><select id="category"></select></label>
           <label><span>学習タイプ</span><select id="type"></select></label>
           <label><span>タグ</span><input type="text" id="tags" placeholder="localStorage, JSON, DOM"></label>
-          <label><span>学習時間（分）</span><input type="number" id="studyTime" min="0" step="1" value="30"></label>
+          <label><span>学習時間（分）</span><input type="number" id="studyTime" min="0" step="10" value="30"></label>
           <label>
             <span>理解度（1〜5）</span>
             <select id="understanding">
@@ -65,6 +93,8 @@
             </select>
           </label>
           <div class="toggle-group" aria-label="フラグ">
+            <label class="check-label"><input type="checkbox" id="pinned"><span>上部固定</span></label>
+            <label class="check-label"><input type="checkbox" id="preparation"><span>予習待ち</span></label>
             <label class="check-label"><input type="checkbox" id="review"><span>復習フラグ</span></label>
             <label class="check-label"><input type="checkbox" id="favorite"><span>お気に入り</span></label>
           </div>
@@ -99,6 +129,7 @@
           </select>
         </label>
         <div class="toggle-group filter-toggles">
+          <label class="check-label"><input type="checkbox" id="filterPreparation"><span>予習のみ</span></label>
           <label class="check-label"><input type="checkbox" id="filterReview"><span>復習のみ</span></label>
           <label class="check-label"><input type="checkbox" id="filterFavorite"><span>お気に入りのみ</span></label>
         </div>
@@ -108,7 +139,7 @@
     <section class="list-section" aria-labelledby="listTitle">
       <div class="section-heading list-heading">
         <div>
-          <h2 id="listTitle">学習ログ一覧</h2>
+          <h2 id="listTitle">学習ログ一覧 <span class="title-count">全<span id="totalCount">0</span>件</span></h2>
           <p><span id="visibleCount">0</span>件を表示中</p>
         </div>
       </div>

@@ -1,4 +1,4 @@
-const CATEGORIES = [
+const DEFAULT_CATEGORIES = [
   "HTML",
   "CSS",
   "JavaScript",
@@ -10,7 +10,7 @@ const CATEGORIES = [
   "その他",
 ];
 
-const LEARNING_TYPES = [
+const DEFAULT_LEARNING_TYPES = [
   "G's講義",
   "課題",
   "MDN",
@@ -93,6 +93,8 @@ function buildCsv(items) {
     "学習メモ",
     "学習時間",
     "理解度",
+    "上部固定",
+    "予習待ち",
     "復習フラグ",
     "お気に入り",
   ];
@@ -108,6 +110,8 @@ function buildCsv(items) {
     item.memo,
     item.studyTime,
     item.understanding,
+    item.pinned ? "TRUE" : "FALSE",
+    item.preparation ? "TRUE" : "FALSE",
     item.review ? "TRUE" : "FALSE",
     item.favorite ? "TRUE" : "FALSE",
   ]);
