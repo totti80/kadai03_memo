@@ -5,6 +5,8 @@ let learningTypes = [];
 const elements = {};
 
 document.addEventListener("DOMContentLoaded", () => {
+  placeDashboardColumns();
+  placeOptionPanels();
   cacheElements();
   categories = loadCategories();
   learningTypes = loadLearningTypes();
@@ -13,6 +15,66 @@ document.addEventListener("DOMContentLoaded", () => {
   bindEvents();
   render();
 });
+
+function placeDashboardColumns() {
+  const layout = document.querySelector(".dashboard-layout");
+  const summarySection = document.querySelector(".summary-section");
+  const listSection = document.querySelector(".list-section");
+
+  if (!layout || !summarySection || !listSection || document.querySelector(".dashboard-right")) return;
+
+  const rightColumn = document.createElement("div");
+  rightColumn.className = "dashboard-right";
+  layout.appendChild(rightColumn);
+  rightColumn.appendChild(summarySection);
+  rightColumn.appendChild(listSection);
+}
+
+function placeOptionPanels() {
+  const optionManager = document.querySelector(".option-manager");
+  const optionPanels = optionManager ? optionManager.querySelectorAll(".option-panel") : [];
+  const categoryLabel = document.getElementById("category")?.closest("label");
+  const typeLabel = document.getElementById("type")?.closest("label");
+
+  if (optionPanels.length < 2 || !categoryLabel || !typeLabel) return;
+
+  optionPanels[0].classList.add("inline-option-panel");
+  optionPanels[1].classList.add("inline-option-panel");
+  setupCollapsibleOptionPanel(optionPanels[0], "学習カテゴリ管理");
+  setupCollapsibleOptionPanel(optionPanels[1], "学習タイプ管理");
+  categoryLabel.after(optionPanels[0]);
+  typeLabel.after(optionPanels[1]);
+  optionManager.remove();
+}
+
+function setupCollapsibleOptionPanel(panel, title) {
+  const heading = panel.querySelector("h3");
+  const content = document.createElement("div");
+  const button = document.createElement("button");
+
+  button.type = "button";
+  button.className = "option-toggle";
+  button.setAttribute("aria-expanded", "false");
+  button.textContent = `${title}を開く`;
+
+  content.className = "option-panel-content";
+  content.hidden = true;
+
+  [...panel.children].forEach((child) => {
+    if (child !== heading) content.appendChild(child);
+  });
+
+  panel.innerHTML = "";
+  panel.appendChild(button);
+  panel.appendChild(content);
+
+  button.addEventListener("click", () => {
+    const willOpen = content.hidden;
+    content.hidden = !willOpen;
+    button.setAttribute("aria-expanded", String(willOpen));
+    button.textContent = willOpen ? `${title}を閉じる` : `${title}を開く`;
+  });
+}
 
 function cacheElements() {
   const ids = [
@@ -302,6 +364,7 @@ function getCategoryCounts() {
     return result;
   }, {});
 }
+
 
 function renderPendingTitleLists() {
   renderTitleList(
