@@ -46,7 +46,7 @@
     <section class="form-section" aria-labelledby="formTitle">
       <div class="section-heading">
         <h2 id="formTitle">学習ログ登録</h2>
-        <p id="formModeText">気づいたことを小さく残して、あとで見返せる形にします。</p>
+        <p id="formModeText"></p>
       </div>
 
       <div class="option-manager" aria-label="カテゴリとタイプの管理">
@@ -86,9 +86,10 @@
           <label>
             <span>理解度（1〜5）</span>
             <select id="understanding">
+              <option value="" selected>-</option>
               <option value="1">1：まだ不安</option>
               <option value="2">2：少し分かった</option>
-              <option value="3" selected>3：だいたい理解</option>
+              <option value="3">3：だいたい理解</option>
               <option value="4">4：説明できる</option>
               <option value="5">5：使いこなせる</option>
             </select>

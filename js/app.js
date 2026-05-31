@@ -323,9 +323,9 @@ function resetForm() {
   elements.logForm.reset();
   elements.editingId.value = "";
   elements.studyTime.value = 30;
-  elements.understanding.value = 3;
+  elements.understanding.value = "";
   elements.formError.textContent = "";
-  elements.formModeText.textContent = "気づいたことを小さく残して、あとで見返せる形にします。";
+  elements.formModeText.textContent = "";
   elements.saveButton.textContent = "登録する";
   elements.cancelEditButton.hidden = true;
 }
@@ -338,7 +338,7 @@ function render() {
 function renderSummary() {
   const total = learningLogs.length;
   const weekStudyTime = learningLogs
-    .filter((item) => isInCurrentWeek(item.createdAt))
+    .filter((item) => isInCurrentWeek(item.updatedAt || item.createdAt))
     .reduce((sum, item) => sum + Number(item.studyTime || 0), 0);
   const preparationCount = learningLogs.filter((item) => item.preparation).length;
   const reviewCount = learningLogs.filter((item) => item.review).length;
@@ -351,7 +351,7 @@ function renderSummary() {
   elements.reviewCount.textContent = reviewCount;
   elements.topCategory.textContent = topCategory && topCategory[1] > 0 ? topCategory[0] : "-";
   elements.summaryMessage.textContent = total
-    ? "保存済みの学習ログを集計しています。"
+    ? ""
     : "学習ログを登録すると、ここに集計が表示されます。";
 
   renderPendingTitleLists();
@@ -469,9 +469,9 @@ function compareItems(a, b) {
 }
 
 function createLogCardHtml(item) {
-  const urlHtml = item.url
-    ? `<a class="log-url" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.url)}</a>`
-    : `<span class="log-url">URLなし</span>`;
+  const titleHtml = item.url
+    ? `<a class="log-title-link" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.title)}</a>`
+    : escapeHtml(item.title);
 
   const tagsHtml = item.tags.length
     ? item.tags.map((tag) => `<span class="pill tag">#${escapeHtml(tag)}</span>`).join("")
@@ -482,7 +482,7 @@ function createLogCardHtml(item) {
       <div class="log-card-header">
         <div>
           <span class="favorite-mark" aria-label="お気に入り">${item.favorite ? "★" : "☆"}</span>
-          <h3 class="log-title">${escapeHtml(item.title)}</h3>
+          <h3 class="log-title">${titleHtml}</h3>
         </div>
         <div class="meta-list">
           ${item.pinned ? `<span class="pill pinned-pill">上部固定</span>` : ""}
@@ -492,12 +492,11 @@ function createLogCardHtml(item) {
           ${item.review ? `<span class="pill">復習</span>` : ""}
         </div>
       </div>
-      ${urlHtml}
       <div class="tag-list">${tagsHtml}</div>
       <p class="memo">${escapeHtml(item.memo)}</p>
       <div class="detail-grid">
         <span>学習時間：${Number(item.studyTime || 0)}分</span>
-        <span>理解度：${Number(item.understanding || 0)} / 5</span>
+        <span>理解度：${item.understanding ? `${Number(item.understanding)} / 5` : "-"}</span>
         <span>登録：${formatDateTime(item.createdAt)}</span>
         <span>更新：${formatDateTime(item.updatedAt)}</span>
       </div>
@@ -521,7 +520,7 @@ function startEdit(id) {
   elements.tags.value = item.tags.join(", ");
   elements.memo.value = item.memo;
   elements.studyTime.value = item.studyTime;
-  elements.understanding.value = item.understanding;
+  elements.understanding.value = item.understanding || "";
   elements.pinned.checked = Boolean(item.pinned);
   elements.preparation.checked = Boolean(item.preparation);
   elements.review.checked = item.review;
@@ -548,7 +547,7 @@ function handleClearAll() {
     return;
   }
 
-  if (!confirm("すべての学習ログを削除しますか？この操作は元に戻せません。")) return;
+  if (!confirm("保存されている学習ログを全て削除しますか？\nこの操作は元に戻せません。")) return;
   clearItems();
   learningLogs = [];
   resetForm();
@@ -566,7 +565,7 @@ function handleCsvExport() {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = "gs-learning-dashboard.csv";
+  link.download = `gs-learning-dashboard-${formatDateStamp()}.csv`;
   document.body.appendChild(link);
   link.click();
   link.remove();
