@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>G's Learning Dashboard</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="app-header">
+    <div>
+      <p class="eyebrow">Learning log with localStorage</p>
+      <h1>G's Learning Dashboard</h1>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="button button-secondary" id="exportCsvButton">CSV出力</button>
+      <button type="button" class="button button-danger" id="clearAllButton">全削除</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="summary-section" aria-labelledby="summaryTitle">
+      <div class="section-heading">
+        <h2 id="summaryTitle">サマリー</h2>
+        <p id="summaryMessage">学習ログを登録すると、ここに集計が表示されます。</p>
+      </div>
+      <div class="summary-grid">
+        <article class="summary-card"><span>総ログ数</span><strong id="totalCount">0</strong></article>
+        <article class="summary-card"><span>総学習時間</span><strong><span id="totalStudyTime">0</span>分</strong></article>
+        <article class="summary-card"><span>今週の学習時間</span><strong><span id="weekStudyTime">0</span>分</strong></article>
+        <article class="summary-card"><span>復習待ち</span><strong id="reviewCount">0</strong></article>
+        <article class="summary-card"><span>お気に入り</span><strong id="favoriteCount">0</strong></article>
+        <article class="summary-card"><span>平均理解度</span><strong id="averageUnderstanding">0.0</strong></article>
+        <article class="summary-card"><span>最多カテゴリ</span><strong id="topCategory">-</strong></article>
+      </div>
+      <div class="chart-panel">
+        <h3>今週の学習時間</h3>
+        <div class="bar-chart" id="weekTimeChart"></div>
+      </div>
+    </section>
+
+    <section class="form-section" aria-labelledby="formTitle">
+      <div class="section-heading">
+        <h2 id="formTitle">学習ログ登録</h2>
+        <p id="formModeText">気づいたことを小さく残して、あとで見返せる形にします。</p>
+      </div>
+
+      <form id="logForm" class="log-form">
+        <input type="hidden" id="editingId">
+        <div class="form-grid">
+          <label><span>タイトル <b>必須</b></span><input type="text" id="title" placeholder="例：localStorageの学習"></label>
+          <label><span>URL</span><input type="url" id="url" placeholder="https://example.com"></label>
+          <label><span>学習カテゴリ</span><select id="category"></select></label>
+          <label><span>学習タイプ</span><select id="type"></select></label>
+          <label><span>タグ</span><input type="text" id="tags" placeholder="localStorage, JSON, DOM"></label>
+          <label><span>学習時間（分）</span><input type="number" id="studyTime" min="0" step="1" value="30"></label>
+          <label>
+            <span>理解度（1〜5）</span>
+            <select id="understanding">
+              <option value="1">1：まだ不安</option>
+              <option value="2">2：少し分かった</option>
+              <option value="3" selected>3：だいたい理解</option>
+              <option value="4">4：説明できる</option>
+              <option value="5">5：使いこなせる</option>
+            </select>
+          </label>
+          <div class="toggle-group" aria-label="フラグ">
+            <label class="check-label"><input type="checkbox" id="review"><span>復習フラグ</span></label>
+            <label class="check-label"><input type="checkbox" id="favorite"><span>お気に入り</span></label>
+          </div>
+          <label class="wide"><span>学習メモ <b>必須</b></span><textarea id="memo" rows="5" placeholder="学んだこと、詰まったこと、次に試したいこと"></textarea></label>
+        </div>
+        <p class="error-message" id="formError" aria-live="polite"></p>
+        <div class="form-actions">
+          <button type="submit" class="button button-primary" id="saveButton">登録する</button>
+          <button type="button" class="button button-secondary" id="cancelEditButton" hidden>編集をキャンセル</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="filter-section" aria-labelledby="filterTitle">
+      <div class="section-heading"><h2 id="filterTitle">検索・フィルター</h2></div>
+      <div class="filter-grid">
+        <label><span>キーワード検索</span><input type="search" id="keywordSearch" placeholder="タイトル、URL、メモ、タグ"></label>
+        <label><span>タグ検索</span><input type="search" id="tagSearch" placeholder="例：DOM"></label>
+        <label><span>カテゴリ</span><select id="filterCategory"></select></label>
+        <label><span>タイプ</span><select id="filterType"></select></label>
+        <label>
+          <span>並べ替え</span>
+          <select id="sortOrder">
+            <option value="newest">新しい順</option>
+            <option value="oldest">古い順</option>
+            <option value="understandingAsc">理解度が低い順</option>
+            <option value="understandingDesc">理解度が高い順</option>
+            <option value="studyTimeDesc">学習時間が長い順</option>
+            <option value="favoriteDesc">お気に入り順</option>
+            <option value="categoryAsc">カテゴリ順</option>
+            <option value="titleAsc">タイトル順</option>
+          </select>
+        </label>
+        <div class="toggle-group filter-toggles">
+          <label class="check-label"><input type="checkbox" id="filterReview"><span>復習のみ</span></label>
+          <label class="check-label"><input type="checkbox" id="filterFavorite"><span>お気に入りのみ</span></label>
+        </div>
+      </div>
+    </section>
+
+    <section class="list-section" aria-labelledby="listTitle">
+      <div class="section-heading list-heading">
+        <div>
+          <h2 id="listTitle">学習ログ一覧</h2>
+          <p><span id="visibleCount">0</span>件を表示中</p>
+        </div>
+      </div>
+      <div class="log-list" id="logList"></div>
+      <p class="empty-message" id="emptyMessage">まだ学習ログがありません。まずは1件登録してみましょう。</p>
+    </section>
+  </main>
+
+  <script src="js/utils.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

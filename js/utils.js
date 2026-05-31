@@ -1,0 +1,118 @@
+const CATEGORIES = [
+  "HTML",
+  "CSS",
+  "JavaScript",
+  "Git/GitHub",
+  "Web API",
+  "Linux",
+  "AI",
+  "UI/UX",
+  "その他",
+];
+
+const LEARNING_TYPES = [
+  "G's講義",
+  "課題",
+  "MDN",
+  "GitHub",
+  "YouTube",
+  "AIチャット",
+  "技術記事",
+  "書籍",
+  "その他",
+];
+
+function generateId() {
+  return `log-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+}
+
+function normalizeTags(text) {
+  return text
+    .split(",")
+    .map((tag) => tag.trim())
+    .filter(Boolean);
+}
+
+function formatDateTime(isoString) {
+  if (!isoString) return "-";
+  const date = new Date(isoString);
+  return new Intl.DateTimeFormat("ja-JP", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(date);
+}
+
+function isSameDate(isoString, targetDate) {
+  const date = new Date(isoString);
+  return date.getFullYear() === targetDate.getFullYear()
+    && date.getMonth() === targetDate.getMonth()
+    && date.getDate() === targetDate.getDate();
+}
+
+function isInCurrentWeek(isoString) {
+  const date = new Date(isoString);
+  const now = new Date();
+  const day = now.getDay();
+  const diffToMonday = day === 0 ? -6 : 1 - day;
+  const weekStart = new Date(now);
+  weekStart.setDate(now.getDate() + diffToMonday);
+  weekStart.setHours(0, 0, 0, 0);
+
+  const weekEnd = new Date(weekStart);
+  weekEnd.setDate(weekStart.getDate() + 7);
+
+  return date >= weekStart && date < weekEnd;
+}
+
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+}
+
+function escapeCsv(value) {
+  const text = String(value ?? "");
+  return `"${text.replaceAll('"', '""')}"`;
+}
+
+function buildCsv(items) {
+  const header = [
+    "登録日時",
+    "更新日時",
+    "タイトル",
+    "URL",
+    "学習カテゴリ",
+    "学習タイプ",
+    "タグ",
+    "学習メモ",
+    "学習時間",
+    "理解度",
+    "復習フラグ",
+    "お気に入り",
+  ];
+
+  const rows = items.map((item) => [
+    item.createdAt,
+    item.updatedAt,
+    item.title,
+    item.url,
+    item.category,
+    item.type,
+    item.tags.join(" / "),
+    item.memo,
+    item.studyTime,
+    item.understanding,
+    item.review ? "TRUE" : "FALSE",
+    item.favorite ? "TRUE" : "FALSE",
+  ]);
+
+  return [header, ...rows]
+    .map((row) => row.map(escapeCsv).join(","))
+    .join("\r\n");
+}
