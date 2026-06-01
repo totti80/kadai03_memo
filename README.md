@@ -9,7 +9,7 @@ localStorageを活用して学習ログダッシュボードを考えました�
 
 ## ③アプリのデプロイURL
 
-デプロイしている場合はURLを記入（任意）
+https://totti80.github.io/kadai03_memo/
 
 ## ④アプリのログイン用IDまたはPassword（ある場合）
 
