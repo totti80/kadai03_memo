@@ -2,6 +2,75 @@ const STORAGE_KEY = "gsLearningDashboardItems";
 const CATEGORY_STORAGE_KEY = "gsLearningDashboardCategories";
 const TYPE_STORAGE_KEY = "gsLearningDashboardTypes";
 
+function initializeSampleItemsIfEmpty() {
+  const rawItems = localStorage.getItem(STORAGE_KEY);
+
+  if (rawItems) {
+    try {
+      const items = JSON.parse(rawItems);
+      if (!Array.isArray(items) || items.length > 0) return;
+    } catch (error) {
+      console.error("localStorageの初期サンプル確認に失敗しました", error);
+      return;
+    }
+  }
+
+  const now = new Date();
+  const sampleItems = [
+    {
+      title: "localStorageの基本",
+      url: "https://developer.mozilla.org/ja/docs/Web/API/Window/localStorage",
+      category: "JavaScript",
+      type: "MDN",
+      tags: ["localStorage", "JSON", "保存"],
+      memo: "ブラウザにデータを保存する仕組み。JSON.stringifyとJSON.parseが重要。",
+      studyTime: 30,
+      understanding: 3,
+      review: true,
+      favorite: true,
+    },
+    {
+      title: "GitHub Pagesでデプロイ",
+      url: "https://docs.github.com/ja/pages",
+      category: "Git/GitHub",
+      type: "自習",
+      tags: ["GitHub", "Pages", "デプロイ"],
+      memo: "静的サイトを公開する方法。課題提出時の公開URL作成に使える。",
+      studyTime: 20,
+      understanding: 4,
+      review: false,
+      favorite: false,
+    },
+    {
+      title: "G's課題アイデア整理",
+      url: "",
+      category: "その他",
+      type: "ChatGPT",
+      tags: ["ChatGPT", "アイデア", "課題"],
+      memo: "AIと壁打ちしながら、学習ログダッシュボードの仕様を整理した。",
+      studyTime: 25,
+      understanding: 4,
+      review: false,
+      favorite: true,
+    },
+  ].map((item, index) => {
+    const date = new Date(now);
+    date.setMinutes(now.getMinutes() - index);
+    const timestamp = date.toISOString();
+
+    return {
+      id: generateId(),
+      ...item,
+      pinned: false,
+      preparation: false,
+      createdAt: timestamp,
+      updatedAt: timestamp,
+    };
+  });
+
+  saveItems(sampleItems);
+}
+
 function loadItems() {
   const rawItems = localStorage.getItem(STORAGE_KEY);
   if (!rawItems) return [];

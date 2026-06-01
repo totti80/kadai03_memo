@@ -43,7 +43,8 @@
     </section>
 
     <div class="dashboard-left">
-    <section class="form-section" aria-labelledby="formTitle">
+    <button type="button" class="button button-primary form-panel-toggle" id="formPanelToggle" aria-expanded="false">＋ 学習ログを登録する</button>
+    <section class="form-section form-panel is-closed" aria-labelledby="formTitle">
       <div class="section-heading">
         <h2 id="formTitle">学習ログ登録</h2>
         <p id="formModeText"></p>
@@ -114,7 +115,6 @@
       <div class="section-heading"><h2 id="filterTitle">検索・フィルター</h2></div>
       <div class="filter-grid">
         <label><span>キーワード検索</span><input type="search" id="keywordSearch" placeholder="タイトル、URL、メモ、タグ"></label>
-        <label><span>タグ検索</span><input type="search" id="tagSearch" placeholder="例：DOM"></label>
         <label><span>カテゴリ</span><select id="filterCategory"></select></label>
         <label><span>タイプ</span><select id="filterType"></select></label>
         <label>
@@ -130,6 +130,7 @@
             <option value="titleAsc">タイトル順</option>
           </select>
         </label>
+        <h3 class="filter-subheading">表示</h3>
         <div class="toggle-group filter-toggles">
           <label class="check-label"><input type="checkbox" id="filterPreparation"><span>予習のみ</span></label>
           <label class="check-label"><input type="checkbox" id="filterReview"><span>復習のみ</span></label>

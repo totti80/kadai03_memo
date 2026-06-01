@@ -3,22 +3,20 @@ const DEFAULT_CATEGORIES = [
   "CSS",
   "JavaScript",
   "Git/GitHub",
-  "Web API",
-  "Linux",
-  "AI",
-  "UI/UX",
+  "PHP",
+  "MySQL",
+  "Laravel",
   "その他",
 ];
 
 const DEFAULT_LEARNING_TYPES = [
-  "G's講義",
-  "課題",
+  "講義",
+  "発表/P2P",
+  "G’s Leaning System",
+  "自習",
   "MDN",
-  "GitHub",
-  "YouTube",
-  "AIチャット",
-  "技術記事",
-  "書籍",
+  "Udemy",
+  "ChatGPT",
   "その他",
 ];
 

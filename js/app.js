@@ -11,6 +11,7 @@ document.addEventListener("DOMContentLoaded", () => {
   categories = loadCategories();
   learningTypes = loadLearningTypes();
   setupSelectOptions();
+  initializeSampleItemsIfEmpty();
   learningLogs = loadItems();
   bindEvents();
   render();
@@ -80,6 +81,7 @@ function cacheElements() {
   const ids = [
     "exportCsvButton",
     "clearAllButton",
+    "formPanelToggle",
     "logForm",
     "editingId",
     "title",
@@ -107,7 +109,6 @@ function cacheElements() {
     "saveButton",
     "cancelEditButton",
     "keywordSearch",
-    "tagSearch",
     "filterCategory",
     "filterType",
     "filterPreparation",
@@ -177,6 +178,7 @@ function restoreSelectValue(selectElement, value) {
 }
 
 function bindEvents() {
+  elements.formPanelToggle.addEventListener("click", toggleFormPanel);
   elements.logForm.addEventListener("submit", handleSubmit);
   elements.cancelEditButton.addEventListener("click", resetForm);
   elements.clearAllButton.addEventListener("click", handleClearAll);
@@ -188,7 +190,6 @@ function bindEvents() {
 
   [
     elements.keywordSearch,
-    elements.tagSearch,
     elements.filterCategory,
     elements.filterType,
     elements.filterPreparation,
@@ -199,6 +200,20 @@ function bindEvents() {
     element.addEventListener("input", renderList);
     element.addEventListener("change", renderList);
   });
+}
+
+function toggleFormPanel() {
+  const willOpen = elements.logForm.closest(".form-panel").classList.contains("is-closed");
+  setFormPanelOpen(willOpen);
+}
+
+function setFormPanelOpen(isOpen) {
+  const formPanel = elements.logForm.closest(".form-panel");
+  formPanel.classList.toggle("is-closed", !isOpen);
+  elements.formPanelToggle.setAttribute("aria-expanded", String(isOpen));
+  elements.formPanelToggle.textContent = isOpen
+    ? "− 学習ログ登録を閉じる"
+    : "＋ 学習ログを登録する";
 }
 
 function handleAddCategory() {
@@ -316,6 +331,7 @@ function handleSubmit(event) {
 
   learningLogs = loadItems();
   resetForm();
+  setFormPanelOpen(false);
   render();
 }
 
@@ -408,7 +424,6 @@ function renderList() {
 
 function getVisibleItems() {
   const keyword = elements.keywordSearch.value.trim().toLowerCase();
-  const tagKeyword = elements.tagSearch.value.trim().toLowerCase();
   const category = elements.filterCategory.value;
   const type = elements.filterType.value;
   const preparationOnly = elements.filterPreparation.checked;
@@ -425,7 +440,6 @@ function getVisibleItems() {
       ].join(" ").toLowerCase();
 
       const matchesKeyword = !keyword || searchText.includes(keyword);
-      const matchesTag = !tagKeyword || item.tags.some((tag) => tag.toLowerCase().includes(tagKeyword));
       const matchesCategory = !category || item.category === category;
       const matchesType = !type || item.type === type;
       const matchesPreparation = !preparationOnly || item.preparation;
@@ -433,7 +447,6 @@ function getVisibleItems() {
       const matchesFavorite = !favoriteOnly || item.favorite;
 
       return matchesKeyword
-        && matchesTag
         && matchesCategory
         && matchesType
         && matchesPreparation
@@ -525,6 +538,7 @@ function startEdit(id) {
   elements.preparation.checked = Boolean(item.preparation);
   elements.review.checked = item.review;
   elements.favorite.checked = item.favorite;
+  setFormPanelOpen(true);
   elements.formModeText.textContent = "編集中です。保存すると、この学習ログが更新されます。";
   elements.saveButton.textContent = "更新する";
   elements.cancelEditButton.hidden = false;
