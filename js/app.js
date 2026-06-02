@@ -504,6 +504,7 @@ function createLogCardHtml(item) {
   const tagsHtml = item.tags.length
     ? item.tags.map((tag) => `<span class="pill tag">#${escapeHtml(tag)}</span>`).join("")
     : `<span class="pill tag">タグなし</span>`;
+  const titleHtml = createLogTitleHtml(item);
   const resourceActionHtml = createResourceActionHtml(item);
 
   return `
@@ -511,7 +512,7 @@ function createLogCardHtml(item) {
       <div class="log-card-header">
         <div>
           <span class="favorite-mark" aria-label="お気に入り">${item.favorite ? "★" : "☆"}</span>
-          <h3 class="log-title">${escapeHtml(item.title)}</h3>
+          <h3 class="log-title">${titleHtml}</h3>
         </div>
         <div class="meta-list">
           ${item.pinned ? `<span class="pill pinned-pill">上部固定</span>` : ""}
@@ -539,6 +540,13 @@ function createLogCardHtml(item) {
   `;
 }
 
+function createLogTitleHtml(item) {
+  const value = String(item.url || "").trim();
+  if (!isWebUrl(value)) return escapeHtml(item.title);
+
+  return `<a class="log-title-link" href="${escapeHtml(value)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.title)}</a>`;
+}
+
 function createResourceActionHtml(item) {
   const value = String(item.url || "").trim();
   if (!value) return "";
@@ -551,7 +559,7 @@ function createResourceActionHtml(item) {
     `;
   }
 
-  if (isLocalFilePath(value)) {
+  if (isLocalFilePath(value) || isLegacyFileUrl(value)) {
     return `
       <div class="resource-actions">
         <button type="button" class="button button-secondary small-button" data-action="copy-path" data-id="${escapeHtml(item.id)}">パスをコピー</button>
@@ -571,13 +579,25 @@ function isLocalFilePath(value) {
   return /^[a-z]:[\\/]/i.test(value);
 }
 
+function isLegacyFileUrl(value) {
+  return /^file:\/\/\//i.test(value);
+}
+
+function getCopyablePath(value) {
+  const text = String(value || "").trim();
+  if (!isLegacyFileUrl(text)) return text;
+
+  const withoutScheme = text.replace(/^file:\/\/\//i, "");
+  return decodeURIComponent(withoutScheme).replaceAll("/", "\\");
+}
+
 async function handleCopyPath(button) {
   const item = learningLogs.find((log) => log.id === button.dataset.id);
   const status = button.closest(".resource-actions")?.querySelector(".copy-status");
   if (!item || !status) return;
 
   try {
-    await navigator.clipboard.writeText(item.url);
+    await navigator.clipboard.writeText(getCopyablePath(item.url));
     status.textContent = "コピーしました";
   } catch (error) {
     status.textContent = "コピーできませんでした";
@@ -590,7 +610,7 @@ function startEdit(id) {
 
   elements.editingId.value = item.id;
   elements.title.value = item.title;
-  elements.url.value = item.url;
+  elements.url.value = getCopyablePath(item.url);
   elements.category.value = item.category;
   elements.type.value = item.type;
   elements.tags.value = item.tags.join(", ");
