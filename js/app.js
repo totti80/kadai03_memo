@@ -313,7 +313,7 @@ function handleSubmit(event) {
   const item = {
     id: editingId || generateId(),
     title,
-    url: normalizeResourceUrl(elements.url.value),
+    url: elements.url.value.trim(),
     category: elements.category.value,
     type: elements.type.value,
     tags: normalizeTags(elements.tags.value),
@@ -433,6 +433,9 @@ function renderList() {
   elements.logList.querySelectorAll("[data-action='delete']").forEach((button) => {
     button.addEventListener("click", () => handleDelete(button.dataset.id));
   });
+  elements.logList.querySelectorAll("[data-action='copy-path']").forEach((button) => {
+    button.addEventListener("click", () => handleCopyPath(button));
+  });
 }
 
 function getVisibleItems() {
@@ -498,20 +501,17 @@ function compareItems(a, b) {
 }
 
 function createLogCardHtml(item) {
-  const titleHtml = item.url
-    ? `<a class="log-title-link" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.title)}</a>`
-    : escapeHtml(item.title);
-
   const tagsHtml = item.tags.length
     ? item.tags.map((tag) => `<span class="pill tag">#${escapeHtml(tag)}</span>`).join("")
     : `<span class="pill tag">タグなし</span>`;
+  const resourceActionHtml = createResourceActionHtml(item);
 
   return `
     <article class="log-card">
       <div class="log-card-header">
         <div>
           <span class="favorite-mark" aria-label="お気に入り">${item.favorite ? "★" : "☆"}</span>
-          <h3 class="log-title">${titleHtml}</h3>
+          <h3 class="log-title">${escapeHtml(item.title)}</h3>
         </div>
         <div class="meta-list">
           ${item.pinned ? `<span class="pill pinned-pill">上部固定</span>` : ""}
@@ -524,6 +524,7 @@ function createLogCardHtml(item) {
       </div>
       <div class="tag-list">${tagsHtml}</div>
       <p class="memo">${escapeHtml(item.memo)}</p>
+      ${resourceActionHtml}
       <div class="detail-grid">
         <span>学習時間：${Number(item.studyTime || 0)}分</span>
         <span>理解度：${item.understanding ? `${Number(item.understanding)} / 5` : "-"}</span>
@@ -536,6 +537,51 @@ function createLogCardHtml(item) {
       </div>
     </article>
   `;
+}
+
+function createResourceActionHtml(item) {
+  const value = String(item.url || "").trim();
+  if (!value) return "";
+
+  if (isWebUrl(value)) {
+    return `
+      <div class="resource-actions">
+        <a class="button button-secondary small-button" href="${escapeHtml(value)}" target="_blank" rel="noopener noreferrer">開く</a>
+      </div>
+    `;
+  }
+
+  if (isLocalFilePath(value)) {
+    return `
+      <div class="resource-actions">
+        <button type="button" class="button button-secondary small-button" data-action="copy-path" data-id="${escapeHtml(item.id)}">パスをコピー</button>
+        <span class="copy-status" aria-live="polite"></span>
+      </div>
+    `;
+  }
+
+  return "";
+}
+
+function isWebUrl(value) {
+  return /^https?:\/\//i.test(value);
+}
+
+function isLocalFilePath(value) {
+  return /^[a-z]:[\\/]/i.test(value);
+}
+
+async function handleCopyPath(button) {
+  const item = learningLogs.find((log) => log.id === button.dataset.id);
+  const status = button.closest(".resource-actions")?.querySelector(".copy-status");
+  if (!item || !status) return;
+
+  try {
+    await navigator.clipboard.writeText(item.url);
+    status.textContent = "コピーしました";
+  } catch (error) {
+    status.textContent = "コピーできませんでした";
+  }
 }
 
 function startEdit(id) {

@@ -460,16 +460,6 @@ textarea:focus {
   font-size: 1.1rem;
 }
 
-.log-title-link {
-  color: var(--primary-dark);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 3px;
-}
-
-.log-title-link:hover {
-  color: var(--primary);
-}
-
 .log-url {
   color: var(--primary-dark);
   overflow-wrap: anywhere;
@@ -531,6 +521,19 @@ textarea:focus {
   gap: 8px;
   color: var(--muted);
   font-size: 0.9rem;
+}
+
+.resource-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.copy-status {
+  color: var(--primary-dark);
+  font-size: 0.9rem;
+  font-weight: 700;
 }
 
 .card-actions {
