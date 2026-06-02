@@ -62,6 +62,7 @@ function initializeSampleItemsIfEmpty() {
       id: generateId(),
       ...item,
       pinned: false,
+      todo: false,
       preparation: false,
       createdAt: timestamp,
       updatedAt: timestamp,

@@ -93,6 +93,7 @@ function cacheElements() {
     "studyTime",
     "understanding",
     "pinned",
+    "todo",
     "preparation",
     "review",
     "favorite",
@@ -111,6 +112,7 @@ function cacheElements() {
     "keywordSearch",
     "filterCategory",
     "filterType",
+    "filterTodo",
     "filterPreparation",
     "filterReview",
     "filterFavorite",
@@ -120,9 +122,11 @@ function cacheElements() {
     "visibleCount",
     "totalCount",
     "weekStudyTime",
+    "todoCount",
     "preparationCount",
     "reviewCount",
     "topCategory",
+    "todoTitleList",
     "preparationTitleList",
     "reviewTitleList",
     "summaryMessage",
@@ -192,6 +196,7 @@ function bindEvents() {
     elements.keywordSearch,
     elements.filterCategory,
     elements.filterType,
+    elements.filterTodo,
     elements.filterPreparation,
     elements.filterReview,
     elements.filterFavorite,
@@ -316,6 +321,7 @@ function handleSubmit(event) {
     studyTime: Number(elements.studyTime.value) || 0,
     understanding: Number(elements.understanding.value),
     pinned: elements.pinned.checked,
+    todo: elements.todo.checked,
     preparation: elements.preparation.checked,
     review: elements.review.checked,
     favorite: elements.favorite.checked,
@@ -356,6 +362,7 @@ function renderSummary() {
   const weekStudyTime = learningLogs
     .filter((item) => isInCurrentWeek(item.updatedAt || item.createdAt))
     .reduce((sum, item) => sum + Number(item.studyTime || 0), 0);
+  const todoCount = learningLogs.filter((item) => item.todo).length;
   const preparationCount = learningLogs.filter((item) => item.preparation).length;
   const reviewCount = learningLogs.filter((item) => item.review).length;
   const counts = getCategoryCounts();
@@ -363,6 +370,7 @@ function renderSummary() {
 
   elements.totalCount.textContent = total;
   elements.weekStudyTime.textContent = weekStudyTime;
+  elements.todoCount.textContent = todoCount;
   elements.preparationCount.textContent = preparationCount;
   elements.reviewCount.textContent = reviewCount;
   elements.topCategory.textContent = topCategory && topCategory[1] > 0 ? topCategory[0] : "-";
@@ -383,6 +391,11 @@ function getCategoryCounts() {
 
 
 function renderPendingTitleLists() {
+  renderTitleList(
+    elements.todoTitleList,
+    learningLogs.filter((item) => item.todo),
+    "TODOのログはありません。"
+  );
   renderTitleList(
     elements.preparationTitleList,
     learningLogs.filter((item) => item.preparation),
@@ -426,6 +439,7 @@ function getVisibleItems() {
   const keyword = elements.keywordSearch.value.trim().toLowerCase();
   const category = elements.filterCategory.value;
   const type = elements.filterType.value;
+  const todoOnly = elements.filterTodo.checked;
   const preparationOnly = elements.filterPreparation.checked;
   const reviewOnly = elements.filterReview.checked;
   const favoriteOnly = elements.filterFavorite.checked;
@@ -442,6 +456,7 @@ function getVisibleItems() {
       const matchesKeyword = !keyword || searchText.includes(keyword);
       const matchesCategory = !category || item.category === category;
       const matchesType = !type || item.type === type;
+      const matchesTodo = !todoOnly || item.todo;
       const matchesPreparation = !preparationOnly || item.preparation;
       const matchesReview = !reviewOnly || item.review;
       const matchesFavorite = !favoriteOnly || item.favorite;
@@ -449,6 +464,7 @@ function getVisibleItems() {
       return matchesKeyword
         && matchesCategory
         && matchesType
+        && matchesTodo
         && matchesPreparation
         && matchesReview
         && matchesFavorite;
@@ -501,6 +517,7 @@ function createLogCardHtml(item) {
           ${item.pinned ? `<span class="pill pinned-pill">上部固定</span>` : ""}
           <span class="pill">${escapeHtml(item.category)}</span>
           <span class="pill">${escapeHtml(item.type)}</span>
+          ${item.todo ? `<span class="pill todo-pill">TODO</span>` : ""}
           ${item.preparation ? `<span class="pill preparation-pill">予習</span>` : ""}
           ${item.review ? `<span class="pill">復習</span>` : ""}
         </div>
@@ -535,6 +552,7 @@ function startEdit(id) {
   elements.studyTime.value = item.studyTime;
   elements.understanding.value = item.understanding || "";
   elements.pinned.checked = Boolean(item.pinned);
+  elements.todo.checked = Boolean(item.todo);
   elements.preparation.checked = Boolean(item.preparation);
   elements.review.checked = item.review;
   elements.favorite.checked = item.favorite;

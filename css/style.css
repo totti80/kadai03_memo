@@ -222,7 +222,7 @@ h3 {
 
 .pending-panel {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space);
   margin-top: var(--space);
   padding-top: var(--space);
@@ -507,6 +507,11 @@ textarea:focus {
 .pinned-pill {
   background: #fff4c2;
   color: #6f4d00;
+}
+
+.todo-pill {
+  background: #e8f7ee;
+  color: #166534;
 }
 
 .preparation-pill {

@@ -25,12 +25,17 @@
         <p id="summaryMessage">学習ログを登録すると、ここに集計が表示されます。</p>
       </div>
       <div class="summary-grid">
+        <article class="summary-card"><span>TODO</span><strong id="todoCount">0</strong></article>
         <article class="summary-card"><span>予習待ち</span><strong id="preparationCount">0</strong></article>
         <article class="summary-card"><span>復習待ち</span><strong id="reviewCount">0</strong></article>
         <article class="summary-card"><span>今週の学習時間</span><strong><span id="weekStudyTime">0</span>分</strong></article>
         <article class="summary-card"><span>最多カテゴリ</span><strong id="topCategory">-</strong></article>
       </div>
       <div class="pending-panel">
+        <div>
+          <h3>TODO</h3>
+          <ul class="title-list" id="todoTitleList"></ul>
+        </div>
         <div>
           <h3>予習待ち</h3>
           <ul class="title-list" id="preparationTitleList"></ul>
@@ -97,6 +102,7 @@
           </label>
           <div class="toggle-group" aria-label="フラグ">
             <label class="check-label"><input type="checkbox" id="pinned"><span>上部固定</span></label>
+            <label class="check-label"><input type="checkbox" id="todo"><span>TODO</span></label>
             <label class="check-label"><input type="checkbox" id="preparation"><span>予習待ち</span></label>
             <label class="check-label"><input type="checkbox" id="review"><span>復習フラグ</span></label>
             <label class="check-label"><input type="checkbox" id="favorite"><span>お気に入り</span></label>
@@ -132,6 +138,7 @@
         </label>
         <h3 class="filter-subheading">表示</h3>
         <div class="toggle-group filter-toggles">
+          <label class="check-label"><input type="checkbox" id="filterTodo"><span>TODOのみ</span></label>
           <label class="check-label"><input type="checkbox" id="filterPreparation"><span>予習のみ</span></label>
           <label class="check-label"><input type="checkbox" id="filterReview"><span>復習のみ</span></label>
           <label class="check-label"><input type="checkbox" id="filterFavorite"><span>お気に入りのみ</span></label>
