@@ -313,7 +313,7 @@ function handleSubmit(event) {
   const item = {
     id: editingId || generateId(),
     title,
-    url: elements.url.value.trim(),
+    url: normalizeResourceUrl(elements.url.value),
     category: elements.category.value,
     type: elements.type.value,
     tags: normalizeTags(elements.tags.value),

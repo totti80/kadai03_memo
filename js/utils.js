@@ -81,6 +81,32 @@ function escapeHtml(value) {
     .replaceAll("'", "&#039;");
 }
 
+function normalizeResourceUrl(value) {
+  const text = String(value ?? "").trim();
+  if (!text) return "";
+
+  const normalizedSlashes = text.replaceAll("\\", "/");
+  const lowerText = normalizedSlashes.toLowerCase();
+
+  if (/^[a-z]:\//i.test(normalizedSlashes)) {
+    return `file:///${normalizedSlashes}`;
+  }
+
+  if (lowerText.startsWith("file://")) {
+    return normalizedSlashes;
+  }
+
+  if (/^[a-z][a-z0-9+.-]*:/i.test(normalizedSlashes)) {
+    return normalizedSlashes;
+  }
+
+  if (normalizedSlashes.startsWith("//")) {
+    return `file:${normalizedSlashes}`;
+  }
+
+  return normalizedSlashes;
+}
+
 function escapeCsv(value) {
   const text = String(value ?? "");
   return `"${text.replaceAll('"', '""')}"`;
